@@ -29,7 +29,7 @@ export default function RoomControls({
         <Button
           onClick={onReveal}
           disabled={voterCount === 0}
-          className="action-button"
+          className="action-button round-action"
         >
           <Eye className="h-4 w-4" />
           Reveal Votes
@@ -38,7 +38,7 @@ export default function RoomControls({
         <Button
           onClick={onReset}
           variant="outline"
-          className="action-button action-outline"
+          className="action-button action-outline round-action"
         >
           <RotateCcw className="h-4 w-4" />
           New Round

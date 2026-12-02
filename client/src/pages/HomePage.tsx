@@ -3,7 +3,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowRight, LogIn } from "lucide-react";
+import { ArrowRight, LoaderCircle, LogIn } from "lucide-react";
+import HeroDeck from "@/components/HeroDeck";
 import SiteHeader from "@/components/SiteHeader";
 import { createRoom } from "@/lib/api";
 import { saveDisplayName } from "@/lib/storage";
@@ -67,15 +68,7 @@ export default function HomePage() {
         <section className="home-intro">
           <h1>Estimate <span>together.</span></h1>
           <p>Real-time planning poker for your team.</p>
-          <div className="hero-deck" aria-hidden="true">
-            {["3", "8", "13"].map((value) => (
-              <div className="hero-card" key={value}>
-                <span className="hero-card-corner">{value}</span>
-                <span className="card-suit" />
-                <span className="hero-card-corner">{value}</span>
-              </div>
-            ))}
-          </div>
+          <HeroDeck />
         </section>
 
         <div className="app-panel home-panel">
@@ -103,7 +96,9 @@ export default function HomePage() {
             {error && <p className="form-error" role="alert">{error}</p>}
             <Button type="submit" className="action-button" disabled={createRoomMutation.isPending}>
               {createRoomMutation.isPending ? "Creating..." : "Create Room"}
-              <ArrowRight aria-hidden="true" />
+              {createRoomMutation.isPending
+                ? <LoaderCircle className="create-spinner" aria-hidden="true" />
+                : <ArrowRight aria-hidden="true" />}
             </Button>
           </form>
           <form onSubmit={handleJoin} className="room-form">
