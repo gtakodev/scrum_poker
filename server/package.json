@@ -13,7 +13,7 @@
     "express": "^5.1.0",
     "nanoid": "^5.1.6"
     ,
-    "ws": "^8.18.3"
+    "ws": "^8.23.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.5",
