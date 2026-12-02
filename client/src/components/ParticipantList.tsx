@@ -1,6 +1,10 @@
+import { animate } from "animejs/animation";
+import { cleanInlineStyles, stagger } from "animejs/utils";
+import { X } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import type { Participant } from "@shared/types";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 interface ParticipantListProps {
   participants: Participant[];
@@ -15,11 +19,33 @@ export default function ParticipantList({
   revealed,
   onKick,
 }: ParticipantListProps) {
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useLayoutEffect(() => {
+    if (!revealed || prefersReducedMotion()) return;
+
+    const cards = listRef.current?.querySelectorAll(".vote-face");
+    if (!cards?.length) return;
+
+    const flip = animate(cards, {
+      perspective: ["180px", "180px"],
+      rotateY: [-84, 0],
+      duration: 330,
+      delay: stagger(Math.min(42, 150 / Math.max(1, cards.length - 1))),
+      ease: "outCubic",
+      onComplete: cleanInlineStyles,
+    });
+
+    return () => {
+      flip.revert();
+    };
+  }, [revealed]);
+
 
   return (
     <aside className="app-panel participants-panel" aria-labelledby="participants-title">
       <h2 id="participants-title">Participants ({participants.length})</h2>
-      <ul className="participants-list">
+      <ul className="participants-list" ref={listRef}>
         {participants.map((p) => {
           const isMe = p.id === myParticipantId;
           const hasVoted = p.vote !== null;

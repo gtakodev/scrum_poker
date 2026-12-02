@@ -1,16 +1,39 @@
+import { animate } from "animejs/animation";
+import { cleanInlineStyles } from "animejs/utils";
+import { useLayoutEffect, useRef } from "react";
 import type { Participant } from "@shared/types";
-import { isUnanimous } from "@/lib/confetti";
+import { prefersReducedMotion } from "@/lib/motion";
 
 interface VoteSummaryProps {
   participants: Participant[];
 }
 
 export default function VoteSummary({ participants }: VoteSummaryProps) {
+  const resultsRef = useRef<HTMLElement>(null);
   const votes = participants
     .map((p) => p.vote)
     .filter((v): v is string => v !== null);
+  const hasVotes = votes.length > 0;
 
-  if (votes.length === 0) return null;
+  useLayoutEffect(() => {
+    const results = resultsRef.current;
+    if (!hasVotes || !results || prefersReducedMotion()) return;
+
+    const entrance = animate(results, {
+      opacity: [0, 1],
+      y: [8, 0],
+      delay: 100,
+      duration: 280,
+      ease: "outCubic",
+      onComplete: cleanInlineStyles,
+    });
+
+    return () => {
+      entrance.revert();
+    };
+  }, [hasVotes]);
+
+  if (!hasVotes) return null;
 
   // Count frequency
   const counts: Record<string, number> = {};
@@ -28,34 +51,15 @@ export default function VoteSummary({ participants }: VoteSummaryProps) {
       ? numericVotes.reduce((a, b) => a + b, 0) / numericVotes.length
       : null;
 
-  // Most common vote
-  const maxCount = Math.max(...Object.values(counts));
-  const mostCommon = Object.entries(counts)
-    .filter(([, c]) => c === maxCount)
-    .map(([v]) => v);
-
-  // Check unanimity
-  const consensus = isUnanimous(votes);
-
   return (
-    <section className="vote-results" aria-labelledby="results-title">
+    <section className="vote-results" aria-labelledby="results-title" ref={resultsRef}>
       <h3 id="results-title">Results</h3>
-      <dl className="result-stats">
-        {average !== null && (
-          <div>
-            <dt>Average</dt>
-            <dd>{average.toFixed(1)}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Most Common</dt>
-          <dd>{mostCommon.join(", ")}</dd>
-        </div>
-        <div>
-          <dt>Consensus</dt>
-          <dd data-consensus={consensus}>{consensus ? "Yes!" : "No"}</dd>
-        </div>
-      </dl>
+      {average !== null && (
+        <dl className="result-average">
+          <dt>Average</dt>
+          <dd>{average.toFixed(1)}</dd>
+        </dl>
+      )}
 
       {/* Vote distribution */}
       <ul className="vote-distribution" aria-label="Vote distribution">
