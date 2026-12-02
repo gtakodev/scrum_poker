@@ -5,7 +5,7 @@ import type { RoomState } from "@shared/types";
 import { roomRouteApi } from "@/router";
 import { roomKeys } from "@/features/room/query-keys";
 import { useRoomSocket } from "@/features/room/use-room-socket";
-import { useConfettiOnReveal } from "@/hooks/useConfettiOnReveal";
+import { useCelebrationOnReveal } from "@/hooks/useCelebrationOnReveal";
 import { getRoom } from "@/lib/api";
 import { getDisplayName, saveDisplayName } from "@/lib/storage";
 import { Input } from "@/components/ui/input";
@@ -40,7 +40,7 @@ export default function RoomPage() {
     joined ? displayName.trim() : null
   );
 
-  useConfettiOnReveal(roomState);
+  useCelebrationOnReveal(roomState);
 
   useEffect(() => {
     if (connected || !roomState) {
