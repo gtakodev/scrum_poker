@@ -11,8 +11,8 @@ export function useCelebrationOnReveal(roomState: RoomState | null) {
       stop.current?.();
       stop.current = null;
     } else if (!previous.current.revealed) {
-      const [first, second] = roomState.participants;
-      if (first?.vote != null && second && roomState.participants.every(({ vote }) => vote === first.vote)) {
+      const votes = roomState.participants.flatMap(({ vote }) => (vote === null ? [] : [vote]));
+      if (new Set(votes).size === 1) {
         stop.current = playRandomCelebration();
       }
     }
